@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communication Study App</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #faf8f5;
+            color: #2d3748;
+            line-height: 1.6;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background: #ffffff;
+            border-radius: 30px;
+            box-shadow: 0 12px 35px rgba(225, 215, 200, 0.4);
+            padding: 35px;
+            min-height: 550px;
+            border: 4px solid #f3e9dc;
+            position: relative;
+        }
+
+        /* School Branding Header */
+        .header {
+            text-align: center;
+            border: 3px dashed #cbd5e0;
+            margin-bottom: 30px;
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 25px;
+        }
+
+        .header h1 {
+            color: #2b6cb0;
+            font-size: 1.7rem;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .header .meta-info {
+            font-size: 1.05rem;
+            color: #4a5568;
+            margin: 5px 0;
+        }
+
+        .header .meta-info span {
+            font-weight: bold;
+            color: #3182ce;
+        }
+
+        /* Decorative Illustration Styling */
+        .cute-pic {
+            display: block;
+            margin: 15px auto;
+            max-width: 130px;
+            height: auto;
+        }
+
+        /* View Layouts */
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Interactive Dashboard Buttons */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 600px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 1.35rem;
+            }
+        }
+
+        /* White & Bordered Pill Button Base Styling */
+        .btn {
+            background-color: #ffffff;
+            border: 4px solid #63b3ed;
+            padding: 20px 30px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            width: 100%;
+            box-shadow: 0 5px 0px #bee3f8;
+            position: relative;
+            top: 0;
+        }
+
+        .btn:hover {
+            background-color: #ebf8ff;
+            top: -2px;
+            box-shadow: 0 7px 0px #bee3f8;
+        }
+
+        .btn:active {
+            top: 3px;
+            box-shadow: 0 2px 0px #bee3f8;
+        }
+
+        /* Soft Pastel Outline Color Coding */
+        .btn-u1 { color: #2b6cb0; border-color: #4299e1; box-shadow: 0 5px 0px #bee3f8; }
+        .btn-u1:hover { background-color: #ebf8ff; }
+        .btn-u1:active { box-shadow: 0 2px 0px #bee3f8; }
+        
+        .btn-u1-p { color: #2b6cb0; border-color: #63b3ed; box-shadow: 0 5px 0px #bee3f8; border-style: dashed; }
+        .btn-u1-p:hover { background-color: #ebf8ff; }
+
+        .btn-u2 { color: #276749; border-color: #48bb78; box-shadow: 0 5px 0px #c6f6d5; }
+        .btn-u2:hover { background-color: #f0fff4; }
+        .btn-u2:active { box-shadow: 0 2px 0px #c6f6d5; }
+        
+        .btn-u2-p { color: #276749; border-color: #68d391; box-shadow: 0 5px 0px #c6f6d5; border-style: dashed; }
+        .btn-u2-p:hover { background-color: #f0fff4; }
+
+        .btn-u3 { color: #9b2c2c; border-color: #f56565; box-shadow: 0 5px 0px #fed7d7; }
+        .btn-u3:hover { background-color: #fff5f5; }
+        .btn-u3:active { box-shadow: 0 2px 0px #fed7d7; }
+        
+        .btn-u3-p { color: #9b2c2c; border-color: #fc8181; box-shadow: 0 5px 0px #fed7d7; border-style: dashed; }
+        .btn-u3-p:hover { background-color: #fff5f5; }
+
+        .btn-back {
+            color: #4a5568;
+            border-color: #a0aec0;
+            box-shadow: 0 5px 0px #e2e8f0;
+            margin-top: 25px;
+        }
+        .btn-back:hover { background-color: #f7fafc; }
+        .btn-back:active { box-shadow: 0 2px 0px #e2e8f0; }
+
+        .btn-nav {
+            color: #2b6cb0;
+            border-color: #4299e1;
+            box-shadow: 0 4px 0px #bee3f8;
+            flex: 1;
+            margin: 0 10px;
+            padding: 15px;
+        }
+        .btn-nav:hover { background-color: #ebf8ff; }
+
+        .nav-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .subgroup-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        /* Flashcard Component Design */
+        .flashcard-wrapper {
+            perspective: 1000px;
+            margin: 30px auto;
+            width: 100%;
+            max-width: 580px;
+            height: 380px;
+            cursor: pointer;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 30px;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+            border: 4px solid #cbd5e0;
+            background-color: #ffffff;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.02);
+        }
+
+        .card-front {
+            color: #2b6cb0;
+            border-color: #bbeeec;
+            background: #f7ffff;
+        }
+
+        .card-front h2 {
+            font-size: 2.1rem;
+            margin-bottom: 15px;
+        }
+
+        .card-front p {
+            font-size: 1.05rem;
+            color: #4299e1;
+            font-weight: bold;
+        }
+
+        .card-back {
+            color: #2d3748;
+            transform: rotateY(180deg);
+            overflow-y: auto;
+            justify-content: flex-start;
+            border-color: #bbeeec;
+        }
+
+        .card-back h3 {
+            font-size: 1.5rem;
+            color: #2b6cb0;
+            margin-bottom: 12px;
+            border-bottom: 3px dashed #e2e8f0;
+            padding-bottom: 8px;
+            width: 100%;
+        }
+
+        .card-back .definition {
+            font-size: 1.15rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #2d3748;
+        }
+
+        .card-back .examples {
+            text-align: left;
+            width: 100%;
+            font-size: 1rem;
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 20px;
+            border: 3px dashed #cbd5e0;
+        }
+
+        .card-back .examples p {
+            margin-bottom: 8px;
+            color: #4a5568;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #4a5568;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        /* Practice Mode Elements */
+        .quiz-box {
+            margin: 20px auto;
+            max-width: 650px;
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: bold;
+            margin-bottom: 25px;
+            color: #2d3748;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 24px;
+            border: 4px solid #4299e1;
+            text-align: center;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background-color: #ffffff;
+            color: #2d3748;
+            border: 3px solid #e2e8f0;
+            padding: 18px;
+            border-radius: 30px;
+            text-align: left;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            font-weight: bold;
+            padding-left: 25px;
+            box-shadow: 0 4px 0px #e2e8f0;
+            position: relative;
+            top: 0;
+        }
+
+        .option-btn:hover {
+            border-color: #4299e1;
+            background-color: #f7ffff;
+        }
+
+        .option-btn.correct {
+            background-color: #ffffff;
+            border-color: #48bb78;
+            color: #2f855a;
+            box-shadow: 0 4px 0px #48bb78;
+        }
+
+        .option-btn.wrong {
+            background-color: #ffffff;
+            border-color: #f56565;
+            color: #c53030;
+            box-shadow: 0 4px 0px #f56565;
+        }
+
+        .streak-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #ffffff;
+            border: 3px solid #ecc94b;
+            color: #b7791f;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2b6cb0;
+            margin-bottom: 25px;
+            border: 4px solid #4299e1;
+            padding: 20px;
+            border-radius: 24px;
+            background: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- School Header Info Panel -->
+    <div class="header">
+        <h1>Paññāśāstra International School Grand Phnom Penh</h1>
+        <div class="meta-info">Subject: <span>COMMUNICATION</span></div>
+        <div class="meta-info">Level: <span>GE11A</span></div>
+        <div class="meta-info">Prepared by: <span>T. Prak KeorithyEk</span></div>
+    </div>
+
+    <!-- Main Navigation View -->
+    <div id="view-dashboard" class="view active">
+        <!-- Cute Book Picture -->
+        <svg class="cute-pic" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="15" width="60" height="70" rx="10" fill="#63B3ED" stroke="#2B6CB0" stroke-width="4"/>
+            <path d="M30 15V85" stroke="#2B6CB0" stroke-width="4" stroke-dasharray="2 2"/>
+            <circle cx="45" cy="45" r="5" fill="#2B6CB0"/>
+            <circle cx="65" cy="45" r="5" fill="#2B6CB0"/>
+            <path d="M50 55 C 50 60, 60 60, 60 55" stroke="#2B6CB0" stroke-width="3" stroke-linecap="round"/>
+            <path d="M25 25 H 75 M25 35 H 75" stroke="#EBF8FF" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+
+        <div class="menu-grid">
+            <button class="btn btn-u1" onclick="openUnitMenu(1)">Unit 1</button>
+            <button class="btn btn-u1-p" onclick="startPractice(1)">Practice Unit 1</button>
+            <button class="btn btn-u2" onclick="openUnitMenu(2)">Unit 2</button>
+            <button class="btn btn-u2-p" onclick="startPractice(2)">Practice Unit 2</button>
+            <button class="btn btn-u3" onclick="openUnitMenu(3)">Unit 3</button>
+            <button class="btn btn-u3-p" onclick="startPractice(3)">Practice Unit 3</button>
+        </div>
+    </div>
+
+    <!-- Subgroup Section View -->
+    <div id="view-unit-menu" class="view">
+        <h2 id="unit-menu-title" style="margin-bottom:25px; color:#2b6cb0; text-align:center;"></h2>
+        <div id="subgroup-buttons-container" class="subgroup-buttons"></div>
+        <button class="btn btn-back" onclick="showView('view-dashboard')">Back to Menu</button>
+    </div>
+
+    <!-- Review Flashcards View -->
+    <div id="view-flashcards" class="view">
+        <h2 id="flashcard-group-title" style="color:#2b6cb0; text-align:center; margin-bottom: 10px;"></h2>
+        
+        <div class="flashcard-wrapper" onclick="flipCard()">
+            <div id="card" class="flashcard">
+                <div class="card-face card-front">
+                    <!-- Cute Star Icon Card Graphic -->
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="#F6E05E" stroke="#D69E2E" stroke-width="2" style="margin-bottom:15px;">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                    <h2 id="card-term"></h2>
+                    <p>✨ Tap Card to Flip ✨</p>
+                </div>
+                <div class="card-face card-back">
+                    <h3 id="card-term-back"></h3>
+                    <div id="card-definition" class="definition"></div>
+                    <div class="examples">
+                        <strong>Practical Context Examples:</strong>
+                        <p id="card-ex1" style="margin-top:8px;"></p>
+                        <p id="card-ex2"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="flashcard-progress" class="progress-text"></div>
+
+        <div class="nav-row">
+            <button class="btn btn-nav" onclick="prevCard(event)">⏮ Previous</button>
+            <button class="btn btn-nav" onclick="nextCard(event)">Next ⏭</button>
+        </div>
+        <button class="btn btn-back" onclick="exitFlashcards()">Exit Sub-group</button>
+    </div>
+
+    <!-- Interactive MCQ Practice View -->
+    <div id="view-quiz" class="view">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+            <h2 id="quiz-title" style="color:#2c5282; margin-bottom: 15px;"></h2>
+            <div id="quiz-streak" class="streak-container">
+                <!-- Cute Streak Mini Fire Graphic -->
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#ED8936" style="margin-right:4px;">
+                    <path d="M12 2C12 2 17 7.5 17 12C17 14.76 14.76 17 12 17C9.24 17 7 14.76 7 12C7 7.5 12 2 12 2Z"/>
+                    <path d="M12 7C12 7 15 10.5 15 13C15 14.66 13.66 16 12 16C10.34 16 9 14.66 9 13C9 10.5 12 7 12 7Z" fill="#ECC94B"/>
+                </svg>
+                <span id="streak-count">Streak: 0</span>
+            </div>
+        </div>
+        <div id="quiz-progress" class="progress-text" style="margin-bottom:15px; text-align:left;"></div>
+        
+        <div class="quiz-box">
+            <div id="quiz-question" class="question-text"></div>
+            <div id="quiz-options" class="options-list"></div>
+        </div>
+
+        <div class="nav-row" style="margin-top:25px;">
+            <button id="quiz-next-btn" class="btn btn-u1" style="display:none;" onclick="nextQuestion()">Next Question ➔</button>
+        </div>
+        <button class="btn btn-back" onclick="showView('view-dashboard')">Exit Practice</button>
+    </div>
+
+    <!-- Final Scores Screen View -->
+    <div id="view-results" class="view">
+        <!-- Cute Trophy Graphic -->
+        <svg class="cute-pic" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M30 30 H70 V55 C70 66 61 75 50 75 C39 75 30 66 30 55 V30 Z" fill="#F6E05E" stroke="#D69E2E" stroke-width="4"/>
+            <path d="M50 75 V85 M40 85 H60" stroke="#D69E2E" stroke-width="4" stroke-linecap="round"/>
+            <path d="M30 35 H20 V45 C20 50 25 53 30 53 M70 35 H80 V45 C80 50 75 53 70 53" stroke="#D69E2E" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="43" cy="48" r="3" fill="#2D3748"/>
+            <circle cx="57" cy="48" r="3" fill="#2D3748"/>
+            <path d="M47 56 C 47 60, 53 60, 53 56" stroke="#2D3748" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+
+        <h2 style="color:#2b6cb0; text-align:center; margin-bottom:20px;">🎉 Unit Practice Finished!</h2>
+        <div id="results-score" class="score-display"></div>
+        <div id="results-streak" class="streak-container" style="display:block; text-align:center; max-width:250px; margin: 0 auto 20px auto;"></div>
+        <p style="text-align:center; margin-bottom:25px; color:#2d3748; font-weight:bold;">All concepts verified successfully.</p>
+        <button class="btn btn-u1" onclick="showView('view-dashboard')">Return to Main Menu</button>
+    </div>
+</div>
+
+<script>
+    // System Data Engine (All entries cleanly separated for distinct parsing)
+    const data = {
+        unit1: {
+            "Professional Expressions & Idioms": [
+                { term: "Don't take it personally", def: "Don't feel upset or think someone is mad at you specifically; their behavior is usually just about their own situation.", fillInfo: "1", ex1: "\"Don't take it personally that he didn't reply to your text; he's just swamped with work today.\"", ex2: "\"She had to leave the meeting early, so please don't take it personally.\"" },
+                { term: "Buckle down", def: "To finally stop distracting yourself and start working incredibly hard or focusing deeply on a task.", fillInfo: "1", ex1: "\"Final exams are next week, so I really need to buckle down this weekend.\"", ex2: "\"If we buckle down, we can finish coding this feature by midnight.\"" },
+                { term: "Putting this off", def: "Delaying or procrastinating on something you need to do.", fillInfo: "1", ex1: "\"I've been putting off my dental appointment for months because I'm scared.\"", ex2: "\"Stop putting off your homework and just get it done!\"" },
+                { term: "What it takes", def: "Having the right skills, personality, or stamina needed to achieve a goal.", fillInfo: "1", ex1: "\"She has what it takes to be a great manager because she listens well.\"", ex2: "\"Studying law requires long hours; do you have what it takes?\"" },
+                { term: "I aced it", def: "An informal way to say you got a perfect or excellent score on something.", fillInfo: "1", ex1: "\"I was so nervous about the technical interview, but I aced it!\"", ex2: "\"Did you see my quiz grade? I aced it!\"" },
+                { term: "Bragging", def: "Talking too much about your own success, wealth, or talents in a boastful way.", fillInfo: "1", ex1: "\"No one likes it when he starts bragging about how much money he makes.\"", ex2: "\"I'm not trying to brag, but my homemade lasagna is the best in town.\"" },
+                { term: "Clinched it", def: "Settled or finalized a decision or victory definitively.", fillInfo: "1", ex1: "\"The company liked both candidates, but her impressive portfolio clinched it.\"", ex2: "\"Scoring that final goal clinched the championship for our team.\"" },
+                { term: "It was a no-brainer", def: "A choice that is so incredibly obvious and easy that you don't even have to think about it.", fillInfo: "1", ex1: "\"Accepting the job offer with a higher salary and remote work options was a no-brainer.\"", ex2: "\"When it started pouring rain, taking a taxi instead of walking was a no-brainer.\"" },
+                { term: "Right up your alley", def: "Perfectly matching your specific interests, hobbies, or skills.", fillInfo: "1", ex1: "\"You love cybersecurity, so this network configuration project is right up your alley.\"", ex2: "\"There is a new sci-fi movie out that is right up your alley.\"" },
+                { term: "I mean that as a compliment", def: "Clarifying that what you just said was intended to be praise, not an insult.", fillInfo: "1", ex1: "\"You are wonderfully stubborn—and I mean that as a compliment, because you never give up.\"", ex2: "\"You think like a machine, and I mean that as a compliment to your logic skills.\"" },
+                { term: "Better late than never", def: "It is much better to do something late than to completely miss out on doing it at all.", fillInfo: "1", ex1: "\"You're finally starting university at age 30? Well, better late than never!\"", ex2: "\"Sorry I'm an hour late to the party, but better late than never!\"" }
+            ],
+            "Academic & Career Actions": [
+                { term: "Decide on", def: "To choose one final option out of many possibilities.", fillInfo: "1", ex1: "\"It took me three years to finally decide on a college major.\"", ex2: "\"Have you decided on a destination for your summer vacation yet?\"" },
+                { term: "Take up", def: "To start a brand new hobby, habit, or subject.", fillInfo: "1", ex1: "\"I think I’m going to take up photography this winter.\"", ex2: "\"My dad decided to take up running at the age of fifty.\"" },
+                { term: "Apply for", def: "To fill out paperwork to ask for a specific job, role, or award.", fillInfo: "1", ex1: "\"I am going to apply for the software engineering internship tomorrow.\"", ex2: "\"He needs to apply for a visa before traveling abroad.\"" },
+                { term: "Apply to", def: "To send an application to an institution, organization, or school.", fillInfo: "1", ex1: "\"She wants to apply to Oxford University for her master's degree.\"", ex2: "\"How many different companies did you apply to this week?\"" },
+                { term: "Sign up for", def: "To put your name on a list to join a class, exam, or activity.", fillInfo: "1", ex1: "\"I signed up for a weekly yoga class to help manage my stress.\"", ex2: "\"Don't forget to sign up for the certification exam before the deadline.\"" },
+                { term: "Switch to", def: "To quit doing one thing and change over to something entirely different.", fillInfo: "1", ex1: "\"I used to study biology, but I decided to switch to computer science.\"", ex2: "\"The team decided to switch to a different software tool because the old one kept crashing.\"" },
+                { term: "Be accepted to / into / by", def: "To get official permission to join a school or program.", fillInfo: "1", ex1: "\"He cried tears of joy when he was accepted into the medical program.\"", ex2: "\"She was accepted by three different top-tier universities.\"" },
+                { term: "Be rejected by", def: "To have your application turned down or denied.", fillInfo: "1", ex1: "\"It hurts to be rejected by your dream school, but you have other great options.\"", ex2: "\"His application was rejected by the bank because of paperwork errors.\"" },
+                { term: "Enroll in", def: "To officially register and become a student in a school or course.", fillInfo: "1", ex1: "\"You need to enroll in at least twelve credits to be considered a full-time student.\"", ex2: "\"I plan to enroll in an online advanced programming class next month.\"" }
+            ],
+            "Credentials & Qualifications (Separated)": [
+                { term: "Have a certificate in", def: "Holding a short-term training credential confirming you finished a practical course.", fillInfo: "1", ex1: "\"I have a certificate in first aid, so I know how to handle basic emergencies.\"", ex2: "\"She holds a special certificate in technical document preparation.\"" },
+                { term: "Get certified as or in", def: "Earning or working toward an official industry credential to practice a specific trade.", fillInfo: "1", ex1: "\"I want to get certified as a network administrator next semester.\"", ex2: "\"He is studying hard to get certified in advanced cloud security protocols.\"" },
+                { term: "Have a degree in", def: "Possessing a formal higher-education diploma awarded by a university after long-term study.", fillInfo: "1", ex1: "\"My brother has a degree in mechanical engineering.\"", ex2: "\"She has a university degree in international communications.\"" },
+                { term: "Get a degree in", def: "Attending courses with the objective of graduating with a college or university diploma.", fillInfo: "1", ex1: "\"It takes four years to get a degree in business administration.\"", ex2: "\"He went back to school to get a degree in computer systems infrastructure.\"" },
+                { term: "Have experience with", def: "Already having actual hands-on practice or past workflow familiarity with tools or groups.", fillInfo: "1", ex1: "\"Do you have experience with managing complex network firewalls?\"", ex2: "\"She has years of direct experience with database deployment.\"" },
+                { term: "Get experience in", def: "Seeking out new job roles or internships specifically to practice functional skills.", fillInfo: "1", ex1: "\"I took an entry-level job just to get experience in customer service workflow.\"", ex2: "\"He wants to get experience in user interface architecture design.\"" },
+                { term: "Have training in", def: "Having previously completed learning courses or explicit instruction for a structural task.", fillInfo: "1", ex1: "\"All our active kitchen staff have training in professional food safety standards.\"", ex2: "\"The technicians already have training in system hardware diagnostics.\"" },
+                { term: "Get training in", def: "Enrolling in classes or instruction courses to acquire a brand-new operational skill.", fillInfo: "1", ex1: "\"She wants to get training in public speaking to build her workplace confidence.\"", ex2: "\"The deployment team needs to get training in the latest C# updates.\"" }
+            ]
+        },
+        unit2: {
+            "Social Responsibility & Accountability": [
+                { term: "That's not the worst of it", def: "\"Wait, the story gets even worse than what I just told you!\"", fillInfo: "1", ex1: "\"My car broke down on the highway, and that's not the worst of it—I left my phone at home!\"", ex2: "\"I dropped the cake, and that's not the worst of it—it landed right on the dog.\"" },
+                { term: "Got so carried away", def: "Getting so excited, angry, or swept up in the moment that you lose your self-control.", fillInfo: "1", ex1: "\"I went to the mall just for socks, but I got so carried away that I spent two hundred dollars.\"", ex2: "\"We got so carried away playing video games that we forgot to cook dinner.\"" },
+                { term: "Things kind of get out of hand", def: "A situation slowly slides out of control and becomes wild or unmanageable.", fillInfo: "1", ex1: "\"The party was small at first, but things kind of got out of hand when fifty extra people showed up.\"", ex2: "\"An argument started as a joke, but things got out of hand quickly.\"" },
+                { term: "It serves someone right", def: "Someone completely deserved the bad thing that just happened to them because they were acting poorly.", fillInfo: "1", ex1: "\"It serves him right that he got a speeding ticket; he always drives like a maniac.\"", ex2: "\"She failed the test because she cheated, so it serves her right.\"" },
+                { term: "A snitch", def: "A person who tells on someone else just to get them into trouble.", fillInfo: "1", ex1: "\"Nobody likes a snitch, so keep what you saw to yourself.\"", ex2: "\"My little brother is such a snitch; he told our parents I broke the vase.\"" },
+                { term: "Make things right", def: "Taking action to fix a mistake or repair a broken relationship.", fillInfo: "1", ex1: "\"I know I ruined your shirt, so let me buy you a new one to make things right.\"", ex2: "\"He apologized sincerely and tried to make things right with his team.\"" },
+                { term: "Own up to", def: "Admitting honestly that you did something wrong and taking the blame for it.", fillInfo: "1", ex1: "\"You need to own up to your mistakes instead of pretending they never happened.\"", ex2: "\"He finally owned up to breaking the window.\"" },
+                { term: "Telling on someone", def: "Informing a boss, parent, or teacher about someone else's rule-breaking.", fillInfo: "1", ex1: "\"Are you going to tell on me just because I arrived five minutes late?\"", ex2: "\"She caught her coworker leaving early and threatened to tell on him.\"" }
+            ],
+            "Handling Personal Mistakes": [
+                { term: "Accepted responsibility", def: "Saying \"It was my fault\" and accepting the consequences.", fillInfo: "1", ex1: "\"The pilot accepted responsibility for the rough landing.\"", ex2: "\"Instead of arguing, she accepted responsibility and promised to fix the bugs in the code.\"" },
+                { term: "Shifted the blame", def: "Blaming someone or something else so you don't look bad.", fillInfo: "1", ex1: "\"He shifted the blame to the bad internet connection when he missed the deadline.\"", ex2: "\"Don't try to shift the blame onto your team; you were the project manager.\"" },
+                { term: "Admitted making a mistake", def: "Simply stating out loud that you messed up.", fillInfo: "1", ex1: "\"The company admitted making a mistake in billing and refunded my money.\"", ex2: "\"It takes courage to look at your boss and admit making a mistake.\"" },
+                { term: "Avoided responsibility", def: "Running away from your duties or pretending a problem isn't your job to fix.", fillInfo: "1", ex1: "\"He avoided responsibility by turning off his phone when the server crashed.\"", ex2: "\"She always avoids responsibility by letting others do the hard work.\"" },
+                { term: "Made up an excuse", def: "Inventing a fake story or lie to explain away a failure.", fillInfo: "1", ex1: "\"He made up an excuse about his alarm clock failing because he overslept.\"", ex2: "\"Stop making up excuses and just tell me the truth.\"" }
+            ],
+            "Core Character Values": [
+                { term: "Compassion", def: "Feeling deeply sorry for someone who is hurting and actively wanting to comfort them.", fillInfo: "1", ex1: "\"Showing compassion to the homeless by giving them warm meals on winter nights.\"", ex2: "\"A good nurse needs both technical skills and deep compassion.\"" },
+                { term: "Curiosity", def: "A strong, natural urge to ask questions and learn new things.", fillInfo: "1", ex1: "\"Children have an endless curiosity about how the world works.\"", ex2: "\"His curiosity about networks led him to build his own home lab.\"" },
+                { term: "Generosity", def: "Being happy to give away your time, money, or help without expecting anything back.", fillInfo: "1", ex1: "\"Thanks to the generosity of local donors, the clinic stayed open.\"", ex2: "\"Generosity isn't just about money; it's also about giving people your full attention.\"" },
+                { term: "Gratitude", def: "Taking time to be truly thankful for the good things in your life.", fillInfo: "1", ex1: "\"Keeping a daily journal helps me focus on gratitude rather than complaints.\"", ex2: "\"He expressed his sincere gratitude to the mentors who helped him graduate.\"" },
+                { term: "Patience", def: "The ability to stay calm and calm-headed when things take a long time or people are annoying.", fillInfo: "1", ex1: "\"Teaching a puppy how to sit takes an enormous amount of patience.\"", ex2: "\"Please have patience; the system is taking a long time to load.\"" },
+                { term: "Authenticity", def: "Being completely real, genuine, and honest about who you are instead of acting fake.", fillInfo: "1", ex1: "\"People love her because her authenticity shines through in every conversation.\"", ex2: "\"It's hard to find political figures who possess true authenticity.\"" },
+                { term: "Community", def: "A feeling of connection and shared identity with a group of people.", fillInfo: "1", ex1: "\"Living in a small town gives you a wonderful sense of community.\"", ex2: "\"Online gaming forums can build a tight-knit community for players.\"" },
+                { term: "Creativity", def: "Using your imagination to build, design, or solve something unique.", fillInfo: "1", ex1: "\"Artists use creativity to paint pictures, but programmers use it to solve tricky code bugs.\"", ex2: "\"The advertising agency loved her creativity and fresh ideas.\"" },
+                { term: "Education", def: "Believing that learning, going to school, and gaining knowledge is deeply valuable.", fillInfo: "1", ex1: "\"My parents sacrificed a lot because they believed education was the key to a better life.\"", ex2: "\"Continuous education is necessary if you want to keep up with modern technology.\"" },
+                { term: "Empathy", def: "The power to step into someone else's shoes and actually feel what they are feeling.", fillInfo: "1", ex1: "\"Because I failed a class before, I had total empathy for my friend when he failed his exam.\"", ex2: "\"Empathy allows us to comfort people even if we haven't gone through their exact situation.\"" },
+                { term: "Fun", def: "Valuing laughter, playfulness, and pure enjoyment in daily life.", fillInfo: "1", ex1: "\"We make sure to have fun during our weekend board game nights.\"", ex2: "\"Work is important, but you need to leave time for fun too.\"" },
+                { term: "Honesty", def: "Always telling the truth and refusing to cheat, steal, or lie.", fillInfo: "1", ex1: "\"Honesty is the most critical foundation of any strong friendship.\"", ex2: "\"I appreciate your honesty about why you couldn't finish the report.\"" },
+                { term: "Kindness", def: "Being friendly, thoughtful, and considerate to the people around you.", fillInfo: "1", ex1: "\"A small act of kindness, like holding the door open, can brighten someone's day.\"", ex2: "\"Always treat strangers with kindness; you never know what battles they are fighting.\"" },
+                { term: "Love", def: "Deep, intense affection and care for your family, friends, or romantic partner.", fillInfo: "1", ex1: "\"A mother’s love for her newborn child is incredibly powerful.\"", ex2: "\"Their long marriage was built on mutual love and deep respect.\"" },
+                { term: "Loyalty", def: "Staying completely faithful and supportive to a friend, country, or team through thick and thin.", fillInfo: "1", ex1: "\"Dogs are famous for their ultimate loyalty to their owners.\"", ex2: "\"Even when the company fell on hard times, his loyalty kept him from quitting.\"" },
+                { term: "Passion", def: "A burning, intense excitement and love for a specific activity or interest.", fillInfo: "1", ex1: "\"He plays the piano with so much passion that it brings people to tears.\"", ex2: "\"If you find a career that matches your passion, work won't feel like a chore.\"" },
+                { term: "Respect", def: "Treating others politely and acknowledging their personal worth, space, and rights.", fillInfo: "1", ex1: "\"You don't have to agree with someone's opinion to treat them with respect.\"", ex2: "\"Children should be taught to show respect to their elders.\"" },
+                { term: "Responsibility", def: "Taking ownership of your duties and the consequences of your choices.", fillInfo: "1", ex1: "\"It is your responsibility to lock the office doors before you leave at night.\"", ex2: "\"Growing up means taking full responsibility for your financial future.\"" },
+                { term: "Wealth", def: "Having a massive amount of money, property, or valuable assets.", fillInfo: "1", ex1: "\"He spent his whole life building wealth but forgot to enjoy his free time.\"", ex2: "\"True wealth isn't just about cash; it's also about having good health and great friends.\"" }
+            ]
+        },
+        unit3: {
+            "Idioms for Facing Dilemmas": [
+                { term: "Put my head in the sand", def: "Intentionally ignoring a big problem because you are too afraid or stressed to deal with it.", fillInfo: "1", ex1: "\"You can't just put your head in the sand and pretend your bank account isn't empty.\"", ex2: "\"When the server started throwing errors, he put his head in the sand and hoped it would fix itself.\"" },
+                { term: "Smart as a whip", def: "Being highly intelligent, mentally quick, and sharp.", fillInfo: "1", ex1: "\"Don't let her quiet nature fool you; she's smart as a whip.\"", ex2: "\"Our new developer is smart as a whip and learned our system in just two days.\"" },
+                { term: "Feeling under the weather", def: "Feeling slightly sick, tired, or physically unwell.", fillInfo: "1", ex1: "\"I think I’m going to stay home today; I’m feeling a bit under the weather.\"", ex2: "\"He looked under the weather at breakfast, so I told him to rest.\"" },
+                { term: "What got into you?", def: "\"Why are you suddenly acting so weirdly rude or mean?\"", fillInfo: "1", ex1: "\"You yelled at your best friend over nothing! What got into you?\"", ex2: "\"What got into him today? He's usually so cheerful.\"" },
+                { term: "We all slip up sometimes", def: "A kind way to say \"Don't worry, everyone makes mistakes once in a while.\"", fillInfo: "1", ex1: "\"Hey, don't cry over the broken dish; we all slip up sometimes.\"", ex2: "\"It's okay that you forgot the meeting; we all slip up sometimes.\"" },
+                { term: "Put my foot in my mouth", def: "Saying something incredibly embarrassing, inappropriate, or hurtful by accident.", fillInfo: "1", ex1: "\"I totally put my foot in my mouth by asking when her baby was due—she wasn't pregnant!\"", ex2: "\"I put my foot in my mouth by complaining about the boss right when he walked up behind me.\"" },
+                { term: "No sense dwelling on it", def: "There is no point in wasting time worrying about a past mistake that you cannot change.", fillInfo: "1", ex1: "\"You failed the quiz, but there's no sense dwelling on it; just study harder for the next one.\"", ex2: "\"The deal fell through. There's no sense dwelling on it; let's find a new client.\"" },
+                { term: "That's not an option", def: "That specific choice is completely impossible or unacceptable.", fillInfo: "1", ex1: "\"Quitting school right before graduation is simply not an option.\"", ex2: "\"We must finish this code deployment today; delaying it is not an option.\"" },
+                { term: "Chill", def: "To completely relax, calm down, and stop stressing out.", fillInfo: "1", ex1: "\"Hey, chill out! It's just a game, there's no need to get so angry.\"", ex2: "\"Let’s just chill at home and watch movies this weekend.\"" },
+                { term: "Face the music", def: "To courageously stand up and accept the punishment or consequences of your actions.", fillInfo: "1", ex1: "\"I broke my dad's favorite tool, and now I have to go home and face the music.\"", ex2: "\"The corrupt politician finally had to face the music in court.\"" }
+            ],
+            "Physical Expressions of Anxiety": [
+                { term: "I lose my voice", def: "Being so utterly terrified or nervous that you literally cannot speak.", fillInfo: "1", ex1: "\"Whenever I stand in front of a massive crowd, I completely lose my voice.\"", ex2: "\"The sudden scare made her lose her voice for a few seconds.\"" },
+                { term: "My hands shake", def: "Your hands trembling automatically because you are scared or anxious.", fillInfo: "1", ex1: "\"My hands shake whenever I have to hold a microphone during a speech.\"", ex2: "\"You can tell he's nervous because his hands are shaking as he holds the paper.\"" },
+                { term: "Get palpitations", def: "Your heart suddenly beating incredibly fast or pounding hard inside your chest because of fear.", fillInfo: "1", ex1: "\"I get terrible palpitations every time the airplane hits heavy turbulence.\"", ex2: "\"Just thinking about the upcoming surgery gives me heart palpitations.\"" },
+                { term: "Get sweaty palms", def: "Your hands getting damp and sweaty because you are highly nervous.", fillInfo: "1", ex1: "\"I always get sweaty palms right before a job interview begins.\"", ex2: "\"Holding the steering wheel during my driving test gave me incredibly sweaty palms.\"" },
+                { term: "Get sick to my stomach", def: "Feeling deeply nauseous or getting a nervous, fluttering stomach ache from extreme anxiety.", fillInfo: "1", ex1: "\"I get sick to my stomach every time I have to ride a giant roller coaster.\"", ex2: "\"The intense stress of the final exam made her feel sick to her stomach.\"" }
+            ],
+            "Expressions of Frustration": [
+                { term: "I'm at my wit's end", def: "\"I am so overwhelmed and stressed by this problem that I have completely run out of patience or ideas.\"", fillInfo: "1", ex1: "\"This code keeps crashing and I’ve tried everything; I’m truly at my wit's end.\"", ex2: "\"The baby has been crying for four hours straight and I am at my wit's end.\"" },
+                { term: "I just can't take it anymore", def: "\"This situation is so awful or painful that I cannot endure it for one more second.\"", fillInfo: "1", ex1: "\"The loud construction outside my window is maddening—I just can't take it anymore!\"", ex2: "\"He treats me poorly at this job; I just can't take it anymore, so I'm quitting.\"" },
+                { term: "I'm totally fed up", def: "Being completely disgusted and annoyed by a situation that has gone on way too long.", fillInfo: "1", ex1: "\"I am totally fed up with my roommate leaving dirty dishes in the sink for a week.\"", ex2: "\"She was fed up with the constant traffic delays, so she started riding a bike.\"" },
+                { term: "I have had it / I've had it!", def: "A dramatic way to announce that your patience is 100% gone and you are stopping.", fillInfo: "1", ex1: "\"That is the third time you lied to me. I've had it!\"", ex2: "\"This broken computer won't turn on. I have had it with this junk!\"" },
+                { term: "I give up", def: "Stopping your efforts entirely because a task feels impossible to solve.", fillInfo: "1", ex1: "\"This puzzle is missing pieces; I give up.\"", ex2: "\"I've tried fixing this firewall rule five times and nothing works. I give up for today.\"" }
+            ],
+            "Empathetic Exchanges": [
+                { term: "I know what you mean", def: "\"I completely understand what you feel because I went through the exact same thing.\"", fillInfo: "1", ex1: "\"You hate waking up early? Ugh, I know what you mean, it's the absolute worst.\"", ex2: "\"I know what you mean about interview nerves; my hands shake every time.\"" },
+                { term: "That must be tough", def: "\"I see how hard and painful this situation is for you.\"", fillInfo: "1", ex1: "\"You have to work two jobs while going to school? Wow, that must be tough.\"", ex2: "\"Losing a pet is heartbreaking; that must be so tough.\"" },
+                { term: "Bummer", def: "A casual, friendly word used to show you are sorry about someone's minor bad luck.", fillInfo: "1", ex1: "\"You missed the train by one minute? What a bummer.\"", ex2: "\"The concert got canceled because of rain? Bummer!\"" },
+                { term: "I hear you", def: "\"I am listening to you, and I completely validate and understand your feelings.\"", fillInfo: "1", ex1: "\"You're exhausted from studying all night? Yeah, I hear you.\"", ex2: "\"I hear you on that; this project is taking way too long.\"" }
+            ],
+            "Encouragement & Motivation Phrases": [
+                { term: "Don't let it get you down", def: "\"Don't allow this mistake or bad news to ruin your day or steal your confidence.\"", fillInfo: "1", ex1: "\"You didn't get the job, but don't let it get you down; there are plenty of other openings.\"", ex2: "\"He made a rude comment about your shirt, but don't let it get you down.\"" },
+                { term: "Hang in there", def: "\"Stay strong and keep enduring this tough time; things will get better soon!\"", fillInfo: "1", ex1: "\"Exam week is almost over, so just hang in there for two more days!\"", ex2: "\"I know learning to code is incredibly frustrating at first, but hang in there.\"" },
+                { term: "Don't lose heart", def: "\"Don't become hopeless, disappointed, or give up your courage just because things are hard right now.\"", fillInfo: "1", ex1: "\"Your recovery from the injury is slow, but don't lose heart; you are making progress.\"", ex2: "\"Don't lose heart just because your first business idea didn't work out.\"" },
+                { term: "Don't give up", def: "\"Keep putting in effort and refuse to quit!\"", fillInfo: "1", ex1: "\"You are so close to solving this math problem, please don't give up.\"", ex2: "\"Don't give up on your dreams just because someone criticized you.\"" },
+                { term: "Stick with it", def: "\"Stay totally committed and keep practicing this hard activity until you master it.\"", fillInfo: "1", ex1: "\"Learning the guitar is painful for your fingers at first, but if you stick with it, you'll love it.\"", ex2: "\"This diet is hard to follow, but you'll see great results if you stick with it.\"" }
+            ]
+        }
+    };
+
+    // Application Control Properties
+    let currentUnitKey = "";
+    let currentCardsArray = [];
+    let currentCardIndex = 0;
+    
+    let quizQuestionsArray = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizStreak = 0;
+    let maxStreak = 0;
+
+    function showView(viewId) {
+        document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+        window.scrollTo(0,0);
+    }
+
+    /* Flashcard Unit Hub Management */
+    function openUnitMenu(unitNum) {
+        currentUnitKey = "unit" + unitNum;
+        const unitData = data[currentUnitKey];
+        
+        document.getElementById('unit-menu-title').innerText = "Unit " + unitNum + " Vocabulary Categories";
+        const container = document.getElementById('subgroup-buttons-container');
+        container.innerHTML = "";
+
+        let idx = 0;
+        const borderClasses = ["btn-u1", "btn-u2", "btn-u3"];
+
+        Object.keys(unitData).forEach(groupName => {
+            const btn = document.createElement('button');
+            btn.className = "btn " + borderClasses[idx % borderClasses.length];
+            btn.innerText = groupName;
+            btn.onclick = () => launchFlashcardGroup(groupName);
+            container.appendChild(btn);
+            idx++;
+        });
+
+        showView('view-unit-menu');
+    }
+
+    function launchFlashcardGroup(groupName) {
+        currentCardsArray = data[currentUnitKey][groupName];
+        currentCardIndex = 0;
+        document.getElementById('flashcard-group-title').innerText = groupName;
+        renderCard();
+        showView('view-flashcards');
+    }
+
+    function renderCard() {
+        const cardEl = document.getElementById('card');
+        cardEl.classList.remove('flipped');
+
+        const cardItem = currentCardsArray[currentCardIndex];
+        document.getElementById('card-term').innerText = cardItem.term;
+        document.getElementById('card-term-back').innerText = cardItem.term;
+        document.getElementById('card-definition').innerText = cardItem.def;
+        document.getElementById('card-ex1').innerText = cardItem.ex1;
+        document.getElementById('card-ex2').innerText = cardItem.ex2;
+
+        document.getElementById('flashcard-progress').innerText = `Card ${currentCardIndex + 1} of ${currentCardsArray.length}`;
+    }
+
+    function flipCard() {
+        document.getElementById('card').classList.toggle('flipped');
+    }
+
+    function nextCard(event) {
+        event.stopPropagation();
+        if(currentCardIndex < currentCardsArray.length - 1) {
+            currentCardIndex++;
+            renderCard();
+        } else {
+            alert("End of current category reached!");
+        }
+    }
+
+    function prevCard(event) {
+        event.stopPropagation();
+        if(currentCardIndex > 0) {
+            currentCardIndex--;
+            renderCard();
+        }
+    }
+
+    function exitFlashcards() {
+        showView('view-unit-menu');
+    }
+
+    /* MCQ Practice Deck Engine */
+    function startPractice(unitNum) {
+        const unitKey = "unit" + unitNum;
+        const unitData = data[unitKey];
+        
+        let allItems = [];
+        Object.keys(unitData).forEach(groupName => {
+            allItems = allItems.concat(unitData[groupName]);
+        });
+
+        quizQuestionsArray = allItems.map(item => {
+            let fullPool = [];
+            Object.keys(data).forEach(u => {
+                Object.keys(data[u]).forEach(g => {
+                    fullPool = fullPool.concat(data[u][g]);
+                });
+            });
+
+            let wrongPool = fullPool.filter(p => p.term !== item.term);
+            wrongPool.sort(() => 0.5 - Math.random());
+            
+            let wrongOptions = [];
+            for(let i=0; i<wrongPool.length; i++) {
+                if(!wrongOptions.includes(wrongPool[i].def) && wrongOptions.length < 3) {
+                    wrongOptions.push(wrongPool[i].def);
+                }
+            }
+
+            let options = [item.def, ...wrongOptions];
+            options.sort(() => 0.5 - Math.random());
+
+            return {
+                term: item.term,
+                correct: item.def,
+                options: options
+            };
+        });
+
+        quizQuestionsArray.sort(() => 0.5 - Math.random());
+
+        quizIndex = 0;
+        quizScore = 0;
+        quizStreak = 0;
+        maxStreak = 0;
+        
+        document.getElementById('quiz-title').innerText = `Practice Unit ${unitNum}`;
+        document.getElementById('streak-count').innerText = `Streak: 0`;
+        
+        setupQuestion();
+        showView('view-quiz');
+    }
+
+    function setupQuestion() {
+        document.getElementById('quiz-next-btn').style.display = 'none';
+        const currentQ = quizQuestionsArray[quizIndex];
+        
+        document.getElementById('quiz-progress').innerText = `Question ${quizIndex + 1} of ${quizQuestionsArray.length}`;
+        document.getElementById('quiz-question').innerHTML = `Select the accurate meaning of the item:<br><span style="color:#2b6cb0; font-size:1.45rem; font-weight:bold;">"${currentQ.term}"</span>`;
+        
+        const optionsContainer = document.getElementById('quiz-options');
+        optionsContainer.innerHTML = "";
+
+        currentQ.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = "option-btn";
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(btn, opt, currentQ.correct);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedBtn, selectedOpt, correctOpt) {
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(b => b.disabled = true);
+
+        if(selectedOpt === correctOpt) {
+            selectedBtn.classList.add('correct');
+            quizScore++;
+            quizStreak++;
+            if(quizStreak > maxStreak) {
+                maxStreak = quizStreak;
+            }
+        } else {
+            selectedBtn.classList.add('wrong');
+            quizStreak = 0; 
+            buttons.forEach(b => {
+                if(b.innerText === correctOpt) b.classList.add('correct');
+            });
+        }
+
+        document.getElementById('streak-count').innerText = `Streak: ${quizStreak}`;
+        document.getElementById('quiz-next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        if(quizIndex < quizQuestionsArray.length - 1) {
+            quizIndex++;
+            setupQuestion();
+        } else {
+            document.getElementById('results-score').innerText = `Final Score: ${quizScore} / ${quizQuestionsArray.length}`;
+            document.getElementById('results-streak').innerText = `⚡ Highest Streak: ${maxStreak}`;
+            showView('view-results');
+        }
+    }
+</script>
+
+</body>
+</html>
